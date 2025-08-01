@@ -1,115 +1,201 @@
 'use client';
 
-import { useState, useEffect } from 'react';
-import { AlertTriangle, Inbox, Mail, Shield } from 'lucide-react';
-
-import type { AnalyzedEmail } from '@/types';
-import { getAnalyzedEmails } from '@/app/actions';
+import { useState } from 'react';
+import { Bot, User, CornerDownLeft, Loader2 } from 'lucide-react';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card';
+import { Textarea } from '@/components/ui/textarea';
+import { Button } from '@/components/ui/button';
+import { analyzeSingleEmail } from '@/app/actions';
+import type { AnalyzeEmailThreatLevelOutput } from '@/ai/flows/analyze-email-threat-level';
 import { Header } from '@/components/layout/header';
-import { EmailList } from '@/components/mail/email-list';
-import { EmailDisplay } from '@/components/mail/email-display';
-import { Skeleton } from '@/components/ui/skeleton';
+import { Badge } from '@/components/ui/badge';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { cn } from '@/lib/utils';
+
+type Message = {
+  role: 'user' | 'bot';
+  content: string | AnalyzeEmailThreatLevelOutput;
+};
+
+const threatConfig = {
+  high: {
+    label: 'High Threat',
+    variant: 'destructive',
+    alertClass: 'border-destructive/50 text-destructive',
+  },
+  medium: {
+    label: 'Medium Threat',
+    variant: 'destructive',
+    alertClass: 'border-harmful text-harmful-foreground bg-harmful/20',
+  },
+  low: {
+    label: 'Safe',
+    variant: 'default',
+    alertClass: 'border-safe text-safe-foreground bg-safe/20',
+  },
+} as const;
 
 export default function Home() {
-  const [harmfulEmails, setHarmfulEmails] = useState<AnalyzedEmail[]>([]);
-  const [safeEmails, setSafeEmails] = useState<AnalyzedEmail[]>([]);
-  const [selectedEmail, setSelectedEmail] = useState<AnalyzedEmail | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
+  const [messages, setMessages] = useState<Message[]>([]);
+  const [inputSender, setInputSender] = useState('');
+  const [inputSubject, setInputSubject] = useState('');
+  const [inputBody, setInputBody] = useState('');
+  const [isLoading, setIsLoading] = useState(false);
 
-  useEffect(() => {
-    async function loadAndAnalyzeEmails() {
-      setIsLoading(true);
-      const analyzedMails = await getAnalyzedEmails();
-      const harmful = analyzedMails.filter(
-        (mail) => mail.threatLevel === 'high' || mail.threatLevel === 'medium'
-      );
-      const safe = analyzedMails.filter(
-        (mail) => mail.threatLevel === 'low'
-      );
-      setHarmfulEmails(harmful);
-      setSafeEmails(safe);
-      setIsLoading(false);
-      if (harmful.length > 0) {
-        setSelectedEmail(harmful[0]);
-      } else if (safe.length > 0) {
-        setSelectedEmail(safe[0]);
-      }
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!inputBody.trim()) return;
+
+    const userMessageContent = `Sender: ${inputSender}\nSubject: ${inputSubject}\nBody: ${inputBody}`;
+    const newMessages: Message[] = [
+      ...messages,
+      { role: 'user', content: userMessageContent },
+    ];
+    setMessages(newMessages);
+    setIsLoading(true);
+
+    try {
+      const analysis = await analyzeSingleEmail({
+        sender: inputSender,
+        subject: inputSubject,
+        body: inputBody,
+      });
+      setMessages([...newMessages, { role: 'bot', content: analysis }]);
+    } catch (error) {
+      console.error('Analysis failed:', error);
+      const errorMessage: Message = {
+        role: 'bot',
+        content: {
+          threatLevel: 'high',
+          reason: 'There was an error analyzing this email. Please be cautious.',
+        },
+      };
+      setMessages([...newMessages, errorMessage]);
     }
-    loadAndAnalyzeEmails();
-  }, []);
 
-  const handleSelectEmail = (email: AnalyzedEmail) => {
-    setSelectedEmail(email);
+    setInputSender('');
+    setInputSubject('');
+    setInputBody('');
+    setIsLoading(false);
   };
 
   return (
-    <div className="flex h-screen w-full flex-col font-sans">
+    <div className="flex flex-col h-screen w-full font-sans bg-background">
       <Header />
-      <div className="flex flex-1 overflow-hidden">
-        <aside className="w-[300px] min-w-[250px] max-w-[350px] border-r bg-card/50 lg:w-[350px]">
-          {isLoading ? (
-            <div className="p-4 space-y-4">
-              <Skeleton className="h-8 w-1/2" />
-              <div className="space-y-2">
-                <Skeleton className="h-16 w-full" />
-                <Skeleton className="h-16 w-full" />
-              </div>
-               <Skeleton className="h-8 w-1/2" />
-              <div className="space-y-2">
-                <Skeleton className="h-16 w-full" />
-                <Skeleton className="h-16 w-full" />
-                <Skeleton className="h-16 w-full" />
-              </div>
-            </div>
-          ) : (
-            <>
-              <EmailList
-                title="Potentially Harmful"
-                emails={harmfulEmails}
-                onSelectEmail={handleSelectEmail}
-                selectedEmailId={selectedEmail?.id}
-                icon={<AlertTriangle className="h-5 w-5 text-harmful-foreground" />}
-                badgeColor="bg-harmful text-harmful-foreground"
-              />
-              <EmailList
-                title="Safe Inbox"
-                emails={safeEmails}
-                onSelectEmail={handleSelectEmail}
-                selectedEmailId={selectedEmail?.id}
-                icon={<Shield className="h-5 w-5 text-safe-foreground" />}
-                badgeColor="bg-safe text-safe-foreground"
-              />
-            </>
-          )}
-        </aside>
-        <main className="flex-1 overflow-y-auto">
-          {isLoading ? (
-             <div className="p-8 space-y-6">
-                <div className="flex items-center space-x-4">
-                  <Skeleton className="h-12 w-12 rounded-full" />
-                  <div className="space-y-2">
-                    <Skeleton className="h-4 w-[250px]" />
-                    <Skeleton className="h-4 w-[200px]" />
+      <main className="flex-1 overflow-y-auto p-4 md:p-6">
+        <div className="max-w-4xl mx-auto space-y-6">
+          {messages.map((message, index) => (
+            <div
+              key={index}
+              className={cn(
+                'flex items-start gap-4',
+                message.role === 'user' ? 'justify-end' : 'justify-start'
+              )}
+            >
+              {message.role === 'bot' && (
+                <div className="flex-shrink-0 w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
+                  <Bot className="w-6 h-6 text-primary" />
+                </div>
+              )}
+
+              <div
+                className={cn(
+                  'max-w-lg rounded-xl p-4',
+                  message.role === 'user'
+                    ? 'bg-primary/10 text-primary-foreground'
+                    : 'bg-card text-card-foreground border'
+                )}
+              >
+                {typeof message.content === 'string' ? (
+                  <pre className="whitespace-pre-wrap font-sans text-sm">{message.content}</pre>
+                ) : (
+                  <div className="space-y-3">
+                    <Badge variant={threatConfig[message.content.threatLevel].variant}>
+                      {threatConfig[message.content.threatLevel].label}
+                    </Badge>
+                    <p className="text-sm">{message.content.reason}</p>
                   </div>
-                </div>
-                <Skeleton className="h-4 w-3/4" />
-                <div className="space-y-2 pt-4">
-                  <Skeleton className="h-4 w-full" />
-                  <Skeleton className="h-4 w-full" />
-                  <Skeleton className="h-4 w-5/6" />
-                </div>
+                )}
               </div>
-          ) : selectedEmail ? (
-            <EmailDisplay email={selectedEmail} />
-          ) : (
-            <div className="flex h-full flex-col items-center justify-center text-muted-foreground">
-              <Inbox className="h-16 w-16" />
-              <p className="mt-4 text-lg">No emails to display</p>
-              <p className="text-sm">Select an email to read it.</p>
+
+              {message.role === 'user' && (
+                <div className="flex-shrink-0 w-10 h-10 rounded-full bg-muted flex items-center justify-center">
+                  <User className="w-6 h-6 text-muted-foreground" />
+                </div>
+              )}
+            </div>
+          ))}
+
+          {isLoading && (
+            <div className="flex items-start gap-4 justify-start">
+              <div className="flex-shrink-0 w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
+                <Bot className="w-6 h-6 text-primary" />
+              </div>
+              <div className="max-w-lg rounded-xl p-4 bg-card border flex items-center">
+                <Loader2 className="w-5 h-5 animate-spin mr-2" />
+                <p className="text-sm">Analyzing...</p>
+              </div>
             </div>
           )}
-        </main>
-      </div>
+        </div>
+      </main>
+      <footer className="border-t bg-background p-4">
+        <div className="max-w-4xl mx-auto">
+          <Card>
+            <form onSubmit={handleSubmit}>
+              <CardHeader>
+                <CardTitle>Analyze a new email</CardTitle>
+                <CardDescription>
+                  Enter the sender, subject, and body of the email you want to analyze.
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                 <Textarea
+                  value={inputSender}
+                  onChange={(e) => setInputSender(e.target.value)}
+                  placeholder="From: security-alert@yourbank.com"
+                  className="w-full"
+                />
+                 <Textarea
+                  value={inputSubject}
+                  onChange={(e) => setInputSubject(e.target.value)}
+                  placeholder="Subject: Security Alert: Unusual Sign-In Detected"
+                  className="w-full"
+                />
+                <Textarea
+                  value={inputBody}
+                  onChange={(e) => setInputBody(e.target.value)}
+                  placeholder="Paste the email body here..."
+                  className="w-full min-h-[120px]"
+                  required
+                />
+              </CardContent>
+              <CardFooter className="flex justify-end">
+                <Button type="submit" disabled={isLoading || !inputBody.trim()}>
+                  {isLoading ? (
+                    <>
+                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                      Analyzing...
+                    </>
+                  ) : (
+                    <>
+                      <CornerDownLeft className="mr-2 h-4 w-4" />
+                      Analyze Email
+                    </>
+                  )}
+                </Button>
+              </CardFooter>
+            </form>
+          </Card>
+        </div>
+      </footer>
     </div>
   );
 }

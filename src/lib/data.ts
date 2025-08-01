@@ -1,5 +1,6 @@
 import type { Email } from '@/types';
 
+// This data is no longer used in the application but is kept for reference.
 export const mails: Email[] = [
   {
     id: '1',

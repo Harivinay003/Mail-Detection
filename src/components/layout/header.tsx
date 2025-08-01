@@ -1,5 +1,9 @@
 import { ShieldCheck } from 'lucide-react';
 import dynamic from 'next/dynamic';
+import { Button } from '@/components/ui/button';
+import { useAuth } from '@/hooks/use-auth';
+import { auth } from '@/lib/firebase';
+import { useRouter } from 'next/navigation';
 
 const ThemeToggle = dynamic(
   () => import('../theme-toggle').then((mod) => mod.ThemeToggle),
@@ -7,6 +11,14 @@ const ThemeToggle = dynamic(
 );
 
 export function Header() {
+  const { user } = useAuth();
+  const router = useRouter();
+
+  const handleLogout = async () => {
+    await auth.signOut();
+    router.push('/login');
+  };
+
   return (
     <header className="flex h-16 items-center justify-between border-b bg-card/80 px-4 md:px-6">
       <div className="flex items-center gap-3">
@@ -17,7 +29,12 @@ export function Header() {
           Mail Sentry
         </h1>
       </div>
-      <ThemeToggle />
+      <div className="flex items-center gap-4">
+        <ThemeToggle />
+        {user && (
+            <Button variant="outline" onClick={handleLogout}>Logout</Button>
+        )}
+      </div>
     </header>
   );
 }

@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useRef, useEffect } from 'react';
-import { Bot, User, CornerDownLeft, Loader2, FileUp } from 'lucide-react';
+import { CornerDownLeft, Loader2, FileUp } from 'lucide-react';
 import {
   Card,
   CardContent,
@@ -16,7 +16,6 @@ import { analyzeSingleEmail } from '@/app/actions';
 import type { AnalyzeEmailThreatLevelOutput } from '@/ai/flows/analyze-email-threat-level';
 import { Header } from '@/components/layout/header';
 import { Badge } from '@/components/ui/badge';
-import { cn } from '@/lib/utils';
 import { Input } from '@/components/ui/input';
 import * as pdfjs from 'pdfjs-dist';
 import mammoth from 'mammoth';
@@ -30,6 +29,7 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 import { WelcomeTour } from '@/components/layout/welcome-tour';
+import { withAuth } from '@/hooks/use-auth.tsx';
 
 pdfjs.GlobalWorkerOptions.workerSrc = `//unpkg.com/pdfjs-dist@${pdfjs.version}/build/pdf.worker.min.mjs`;
 
@@ -48,7 +48,7 @@ const classificationConfig = {
   },
 } as const;
 
-export default function Home() {
+function Home() {
   const [inputSender, setInputSender] = useState('');
   const [inputSubject, setInputSubject] = useState('');
   const [inputBody, setInputBody] = useState('');
@@ -154,11 +154,10 @@ export default function Home() {
         <div className="w-full h-full max-w-4xl mx-auto space-y-6 flex flex-col justify-end">
           {isLoading && (
             <div className="flex items-start gap-4 justify-start self-center">
-              <div className="flex-shrink-0 w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
-                <Bot className="w-6 h-6 text-primary" />
+               <div className="flex-shrink-0 w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
+                <Loader2 className="w-6 h-6 text-primary animate-spin" />
               </div>
               <div className="max-w-lg rounded-xl p-4 bg-card border flex items-center">
-                <Loader2 className="w-5 h-5 animate-spin mr-2" />
                 <p className="text-sm">Analyzing...</p>
               </div>
             </div>
@@ -256,3 +255,5 @@ export default function Home() {
     </div>
   );
 }
+
+export default withAuth(Home);

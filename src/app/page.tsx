@@ -33,11 +33,6 @@ import {
 
 pdfjs.GlobalWorkerOptions.workerSrc = `//unpkg.com/pdfjs-dist@${pdfjs.version}/build/pdf.worker.min.mjs`;
 
-type Message = {
-  role: 'user';
-  content: string;
-};
-
 const classificationConfig = {
   harmful: {
     label: 'Harmful',
@@ -54,7 +49,6 @@ const classificationConfig = {
 } as const;
 
 export default function Home() {
-  const [messages, setMessages] = useState<Message[]>([]);
   const [inputSender, setInputSender] = useState('');
   const [inputSubject, setInputSubject] = useState('');
   const [inputBody, setInputBody] = useState('');
@@ -111,11 +105,7 @@ export default function Home() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!inputBody.trim()) return;
-
-    const userMessageContent = `Sender: ${inputSender}\nSubject: ${inputSubject}\nBody: ${inputBody}`;
-    const userMessage: Message = { role: 'user', content: userMessageContent };
     
-    setMessages((currentMessages) => [...currentMessages, userMessage]);
     setIsLoading(true);
 
     try {
@@ -146,27 +136,10 @@ export default function Home() {
   return (
     <div className="flex flex-col h-screen w-full font-sans bg-background">
       <Header />
-      <main className="flex-1 overflow-y-auto p-4 md:p-6">
-        <div className="max-w-4xl mx-auto space-y-6">
-          {messages.map((message, index) => (
-            <div
-              key={index}
-              className='flex items-start gap-4 justify-end'
-            >
-              <div
-                className='max-w-lg rounded-xl p-4 bg-primary/10 text-primary-foreground'
-              >
-                  <pre className="whitespace-pre-wrap font-sans text-sm">{message.content}</pre>
-              </div>
-
-              <div className="flex-shrink-0 w-10 h-10 rounded-full bg-muted flex items-center justify-center">
-                <User className="w-6 h-6 text-muted-foreground" />
-              </div>
-            </div>
-          ))}
-
+      <main className="flex-1 overflow-y-auto p-4 md:p-6 flex justify-center items-center">
+        <div className="w-full h-full max-w-4xl mx-auto space-y-6 flex flex-col justify-end">
           {isLoading && (
-            <div className="flex items-start gap-4 justify-start">
+            <div className="flex items-start gap-4 justify-start self-center">
               <div className="flex-shrink-0 w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
                 <Bot className="w-6 h-6 text-primary" />
               </div>

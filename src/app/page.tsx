@@ -18,6 +18,10 @@ import { Header } from '@/components/layout/header';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 import { Input } from '@/components/ui/input';
+import * as pdfjs from 'pdfjs-dist';
+import mammoth from 'mammoth';
+
+pdfjs.GlobalWorkerOptions.workerSrc = `//unpkg.com/pdfjs-dist@${pdfjs.version}/build/pdf.worker.min.mjs`;
 
 type Message = {
   role: 'user' | 'bot';
@@ -47,10 +51,43 @@ export default function Home() {
   const [isLoading, setIsLoading] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
-    if (file) {
-      const reader = new FileReader();
+    if (!file) return;
+
+    const reader = new FileReader();
+
+    if (file.type === 'application/pdf') {
+      reader.onload = async (e) => {
+        try {
+          const typedarray = new Uint8Array(e.target?.result as ArrayBuffer);
+          const pdf = await pdfjs.getDocument(typedarray).promise;
+          let text = '';
+          for (let i = 1; i <= pdf.numPages; i++) {
+            const page = await pdf.getPage(i);
+            const content = await page.getTextContent();
+            text += content.items.map((item: any) => item.str).join(' ');
+          }
+          setInputBody(text);
+        } catch (error) {
+          console.error('Error parsing PDF:', error);
+          alert('Failed to parse PDF file.');
+        }
+      };
+      reader.readAsArrayBuffer(file);
+    } else if (file.name.endsWith('.docx')) {
+       reader.onload = async (e) => {
+        try {
+          const arrayBuffer = e.target?.result as ArrayBuffer;
+          const result = await mammoth.extractRawText({ arrayBuffer });
+          setInputBody(result.value);
+        } catch (error) {
+          console.error('Error parsing DOCX:', error);
+          alert('Failed to parse DOCX file.');
+        }
+      };
+      reader.readAsArrayBuffer(file);
+    } else {
       reader.onload = (e) => {
         const content = e.target?.result as string;
         setInputBody(content);
@@ -58,6 +95,7 @@ export default function Home() {
       reader.readAsText(file);
     }
   };
+
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -94,6 +132,9 @@ export default function Home() {
     setInputSubject('');
     setInputBody('');
     setIsLoading(false);
+    if(fileInputRef.current) {
+        fileInputRef.current.value = '';
+    }
   };
 
   return (
@@ -191,7 +232,7 @@ export default function Home() {
                   ref={fileInputRef}
                   onChange={handleFileChange}
                   className="hidden"
-                  accept=".txt,.eml"
+                  accept=".txt,.eml,.pdf,.docx"
                 />
               </CardContent>
               <CardFooter className="flex justify-between">

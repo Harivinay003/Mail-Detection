@@ -163,12 +163,14 @@ export default function Home() {
               </CardHeader>
               <CardContent className="space-y-4">
                  <Input
+                  type="text"
                   value={inputSender}
                   onChange={(e) => setInputSender(e.target.value)}
                   placeholder="From: security-alert@yourbank.com"
                   className="w-full"
                 />
                  <Input
+                  type="text"
                   value={inputSubject}
                   onChange={(e) => setInputSubject(e.target.value)}
                   placeholder="Subject: Security Alert: Unusual Sign-In Detected"

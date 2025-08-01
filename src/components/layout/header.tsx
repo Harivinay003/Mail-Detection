@@ -1,0 +1,16 @@
+import { ShieldCheck } from 'lucide-react';
+
+export function Header() {
+  return (
+    <header className="flex h-16 items-center border-b bg-card/80 px-4 md:px-6">
+      <div className="flex items-center gap-3">
+        <div className="rounded-full bg-primary/10 p-2">
+          <ShieldCheck className="h-6 w-6 text-primary" />
+        </div>
+        <h1 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
+          Mail Sentry
+        </h1>
+      </div>
+    </header>
+  );
+}

@@ -16,7 +16,6 @@ import { analyzeSingleEmail } from '@/app/actions';
 import type { AnalyzeEmailThreatLevelOutput } from '@/ai/flows/analyze-email-threat-level';
 import { Header } from '@/components/layout/header';
 import { Badge } from '@/components/ui/badge';
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { cn } from '@/lib/utils';
 import { Input } from '@/components/ui/input';
 
@@ -29,17 +28,14 @@ const threatConfig = {
   high: {
     label: 'High Threat',
     variant: 'destructive',
-    alertClass: 'border-destructive/50 text-destructive',
   },
   medium: {
     label: 'Medium Threat',
     variant: 'destructive',
-    alertClass: 'border-harmful text-harmful-foreground bg-harmful/20',
   },
   low: {
     label: 'Safe',
     variant: 'default',
-    alertClass: 'border-safe text-safe-foreground bg-safe/20',
   },
 } as const;
 

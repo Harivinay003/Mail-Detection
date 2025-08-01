@@ -1,8 +1,9 @@
 import { ShieldCheck } from 'lucide-react';
+import { ThemeToggle } from '../theme-toggle';
 
 export function Header() {
   return (
-    <header className="flex h-16 items-center border-b bg-card/80 px-4 md:px-6">
+    <header className="flex h-16 items-center justify-between border-b bg-card/80 px-4 md:px-6">
       <div className="flex items-center gap-3">
         <div className="rounded-full bg-primary/10 p-2">
           <ShieldCheck className="h-6 w-6 text-primary" />
@@ -11,6 +12,7 @@ export function Header() {
           Mail Sentry
         </h1>
       </div>
+      <ThemeToggle />
     </header>
   );
 }

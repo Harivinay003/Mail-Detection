@@ -20,12 +20,22 @@ import { cn } from '@/lib/utils';
 import { Input } from '@/components/ui/input';
 import * as pdfjs from 'pdfjs-dist';
 import mammoth from 'mammoth';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
+
 
 pdfjs.GlobalWorkerOptions.workerSrc = `//unpkg.com/pdfjs-dist@${pdfjs.version}/build/pdf.worker.min.mjs`;
 
 type Message = {
-  role: 'user' | 'bot';
-  content: string | AnalyzeEmailThreatLevelOutput;
+  role: 'user';
+  content: string;
 };
 
 const classificationConfig = {
@@ -49,6 +59,7 @@ export default function Home() {
   const [inputSubject, setInputSubject] = useState('');
   const [inputBody, setInputBody] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+  const [analysisResult, setAnalysisResult] = useState<AnalyzeEmailThreatLevelOutput | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const handleFileChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -113,17 +124,14 @@ export default function Home() {
         subject: inputSubject,
         body: inputBody,
       });
-      setMessages((currentMessages) => [...currentMessages, { role: 'bot', content: analysis }]);
+      setAnalysisResult(analysis);
     } catch (error) {
       console.error('Analysis failed:', error);
-      const errorMessage: Message = {
-        role: 'bot',
-        content: {
+      const errorMessage: AnalyzeEmailThreatLevelOutput = {
           classification: 'harmful',
           overview: 'There was an error analyzing this email. Please be cautious.',
-        },
       };
-      setMessages((currentMessages) => [...currentMessages, errorMessage]);
+      setAnalysisResult(errorMessage);
     }
 
     setInputSender('');
@@ -143,42 +151,17 @@ export default function Home() {
           {messages.map((message, index) => (
             <div
               key={index}
-              className={cn(
-                'flex items-start gap-4',
-                message.role === 'user' ? 'justify-end' : 'justify-start'
-              )}
+              className='flex items-start gap-4 justify-end'
             >
-              {message.role === 'bot' && (
-                <div className="flex-shrink-0 w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
-                  <Bot className="w-6 h-6 text-primary" />
-                </div>
-              )}
-
               <div
-                className={cn(
-                  'max-w-lg rounded-xl p-4',
-                  message.role === 'user'
-                    ? 'bg-primary/10 text-primary-foreground'
-                    : 'bg-card text-card-foreground border'
-                )}
+                className='max-w-lg rounded-xl p-4 bg-primary/10 text-primary-foreground'
               >
-                {typeof message.content === 'string' ? (
                   <pre className="whitespace-pre-wrap font-sans text-sm">{message.content}</pre>
-                ) : (
-                  <div className="space-y-3">
-                    <Badge variant={classificationConfig[message.content.classification].variant}>
-                      {classificationConfig[message.content.classification].label}
-                    </Badge>
-                    <p className="text-sm">{message.content.overview}</p>
-                  </div>
-                )}
               </div>
 
-              {message.role === 'user' && (
-                <div className="flex-shrink-0 w-10 h-10 rounded-full bg-muted flex items-center justify-center">
-                  <User className="w-6 h-6 text-muted-foreground" />
-                </div>
-              )}
+              <div className="flex-shrink-0 w-10 h-10 rounded-full bg-muted flex items-center justify-center">
+                <User className="w-6 h-6 text-muted-foreground" />
+              </div>
             </div>
           ))}
 
@@ -261,6 +244,26 @@ export default function Home() {
           </Card>
         </div>
       </footer>
+       {analysisResult && (
+        <AlertDialog open={!!analysisResult} onOpenChange={() => setAnalysisResult(null)}>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle className="flex items-center gap-2">
+                 <Badge variant={classificationConfig[analysisResult.classification].variant}>
+                    {classificationConfig[analysisResult.classification].label}
+                  </Badge>
+                  Email Analysis Result
+              </AlertDialogTitle>
+              <AlertDialogDescription>
+                {analysisResult.overview}
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogAction onClick={() => setAnalysisResult(null)}>Close</AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
+      )}
     </div>
   );
 }

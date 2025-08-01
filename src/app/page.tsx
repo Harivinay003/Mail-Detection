@@ -102,11 +102,9 @@ export default function Home() {
     if (!inputBody.trim()) return;
 
     const userMessageContent = `Sender: ${inputSender}\nSubject: ${inputSubject}\nBody: ${inputBody}`;
-    const newMessages: Message[] = [
-      ...messages,
-      { role: 'user', content: userMessageContent },
-    ];
-    setMessages(newMessages);
+    const userMessage: Message = { role: 'user', content: userMessageContent };
+    
+    setMessages((currentMessages) => [...currentMessages, userMessage]);
     setIsLoading(true);
 
     try {
@@ -115,7 +113,7 @@ export default function Home() {
         subject: inputSubject,
         body: inputBody,
       });
-      setMessages([...newMessages, { role: 'bot', content: analysis }]);
+      setMessages((currentMessages) => [...currentMessages, { role: 'bot', content: analysis }]);
     } catch (error) {
       console.error('Analysis failed:', error);
       const errorMessage: Message = {
@@ -125,7 +123,7 @@ export default function Home() {
           overview: 'There was an error analyzing this email. Please be cautious.',
         },
       };
-      setMessages([...newMessages, errorMessage]);
+      setMessages((currentMessages) => [...currentMessages, errorMessage]);
     }
 
     setInputSender('');

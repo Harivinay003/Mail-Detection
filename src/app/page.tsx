@@ -1,7 +1,7 @@
 'use client';
 
-import { useState } from 'react';
-import { Bot, User, CornerDownLeft, Loader2 } from 'lucide-react';
+import { useState, useRef } from 'react';
+import { Bot, User, CornerDownLeft, Loader2, FileUp } from 'lucide-react';
 import {
   Card,
   CardContent,
@@ -18,6 +18,7 @@ import { Header } from '@/components/layout/header';
 import { Badge } from '@/components/ui/badge';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { cn } from '@/lib/utils';
+import { Input } from '@/components/ui/input';
 
 type Message = {
   role: 'user' | 'bot';
@@ -48,6 +49,19 @@ export default function Home() {
   const [inputSubject, setInputSubject] = useState('');
   const [inputBody, setInputBody] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const content = e.target?.result as string;
+        setInputBody(content);
+      };
+      reader.readAsText(file);
+    }
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -153,17 +167,17 @@ export default function Home() {
               <CardHeader>
                 <CardTitle>Analyze a new email</CardTitle>
                 <CardDescription>
-                  Enter the sender, subject, and body of the email you want to analyze.
+                  Enter the sender, subject, and body of the email you want to analyze. You can also upload a file.
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
-                 <Textarea
+                 <Input
                   value={inputSender}
                   onChange={(e) => setInputSender(e.target.value)}
                   placeholder="From: security-alert@yourbank.com"
                   className="w-full"
                 />
-                 <Textarea
+                 <Input
                   value={inputSubject}
                   onChange={(e) => setInputSubject(e.target.value)}
                   placeholder="Subject: Security Alert: Unusual Sign-In Detected"
@@ -172,12 +186,28 @@ export default function Home() {
                 <Textarea
                   value={inputBody}
                   onChange={(e) => setInputBody(e.target.value)}
-                  placeholder="Paste the email body here..."
+                  placeholder="Paste the email body here or upload a file..."
                   className="w-full min-h-[120px]"
                   required
                 />
+                <input
+                  type="file"
+                  ref={fileInputRef}
+                  onChange={handleFileChange}
+                  className="hidden"
+                  accept=".txt,.eml"
+                />
               </CardContent>
-              <CardFooter className="flex justify-end">
+              <CardFooter className="flex justify-between">
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => fileInputRef.current?.click()}
+                  disabled={isLoading}
+                >
+                  <FileUp className="mr-2 h-4 w-4" />
+                  Upload File
+                </Button>
                 <Button type="submit" disabled={isLoading || !inputBody.trim()}>
                   {isLoading ? (
                     <>

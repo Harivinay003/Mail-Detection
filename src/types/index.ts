@@ -6,6 +6,6 @@ export type Email = {
 };
 
 export type AnalyzedEmail = Email & {
-  threatLevel: 'high' | 'medium' | 'low';
-  reason: string;
+  classification: 'harmful' | 'spam' | 'safe';
+  overview: string;
 };

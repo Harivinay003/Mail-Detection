@@ -28,16 +28,16 @@ type Message = {
   content: string | AnalyzeEmailThreatLevelOutput;
 };
 
-const threatConfig = {
-  high: {
-    label: 'High Threat',
+const classificationConfig = {
+  harmful: {
+    label: 'Harmful',
     variant: 'destructive',
   },
-  medium: {
-    label: 'Medium Threat',
+  spam: {
+    label: 'Spam',
     variant: 'destructive',
   },
-  low: {
+  safe: {
     label: 'Safe',
     variant: 'default',
   },
@@ -121,8 +121,8 @@ export default function Home() {
       const errorMessage: Message = {
         role: 'bot',
         content: {
-          threatLevel: 'high',
-          reason: 'There was an error analyzing this email. Please be cautious.',
+          classification: 'harmful',
+          overview: 'There was an error analyzing this email. Please be cautious.',
         },
       };
       setMessages([...newMessages, errorMessage]);
@@ -168,10 +168,10 @@ export default function Home() {
                   <pre className="whitespace-pre-wrap font-sans text-sm">{message.content}</pre>
                 ) : (
                   <div className="space-y-3">
-                    <Badge variant={threatConfig[message.content.threatLevel].variant}>
-                      {threatConfig[message.content.threatLevel].label}
+                    <Badge variant={classificationConfig[message.content.classification].variant}>
+                      {classificationConfig[message.content.classification].label}
                     </Badge>
-                    <p className="text-sm">{message.content.reason}</p>
+                    <p className="text-sm">{message.content.overview}</p>
                   </div>
                 )}
               </div>

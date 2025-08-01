@@ -5,7 +5,6 @@ import {
   type AnalyzeEmailThreatLevelInput,
   type AnalyzeEmailThreatLevelOutput,
 } from '@/ai/flows/analyze-email-threat-level';
-import type { AnalyzedEmail } from '@/types';
 
 export async function analyzeSingleEmail(
   emailData: AnalyzeEmailThreatLevelInput
@@ -19,8 +18,8 @@ export async function analyzeSingleEmail(
     console.error('Failed to analyze email:', error);
     // Fallback for failed analysis
     return {
-      threatLevel: 'high' as const,
-      reason:
+      classification: 'harmful' as const,
+      overview:
         'This email could not be analyzed due to a technical issue. Please review with caution.',
     };
   }

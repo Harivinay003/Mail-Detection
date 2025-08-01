@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useRef } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { Bot, User, CornerDownLeft, Loader2, FileUp } from 'lucide-react';
 import {
   Card,
@@ -29,7 +29,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
-
+import { WelcomeTour } from '@/components/layout/welcome-tour';
 
 pdfjs.GlobalWorkerOptions.workerSrc = `//unpkg.com/pdfjs-dist@${pdfjs.version}/build/pdf.worker.min.mjs`;
 
@@ -55,6 +55,19 @@ export default function Home() {
   const [isLoading, setIsLoading] = useState(false);
   const [analysisResult, setAnalysisResult] = useState<AnalyzeEmailThreatLevelOutput | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const [showWelcomeTour, setShowWelcomeTour] = useState(false);
+
+  useEffect(() => {
+    const hasSeenTour = localStorage.getItem('hasSeenWelcomeTour');
+    if (hasSeenTour === null) {
+      setShowWelcomeTour(true);
+    }
+  }, []);
+
+  const handleCloseTour = () => {
+    localStorage.setItem('hasSeenWelcomeTour', 'true');
+    setShowWelcomeTour(false);
+  };
 
   const handleFileChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -135,6 +148,7 @@ export default function Home() {
 
   return (
     <div className="flex flex-col h-screen w-full font-sans bg-background">
+       <WelcomeTour open={showWelcomeTour} onOpenChange={setShowWelcomeTour} onClose={handleCloseTour} />
       <Header />
       <main className="flex-1 overflow-y-auto p-4 md:p-6 flex justify-center items-center">
         <div className="w-full h-full max-w-4xl mx-auto space-y-6 flex flex-col justify-end">

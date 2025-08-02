@@ -8,4 +8,5 @@ export type Email = {
 export type AnalyzedEmail = Email & {
   classification: 'harmful' | 'spam' | 'safe';
   overview: string;
+  createdAt?: string;
 };

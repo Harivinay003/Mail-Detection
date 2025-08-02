@@ -12,7 +12,7 @@ import {
 } from '@/components/ui/card';
 import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
-import { analyzeSingleEmail } from '@/app/actions';
+import { analyzeAndSaveEmail } from '@/app/actions';
 import type { AnalyzeEmailThreatLevelOutput } from '@/ai/flows/analyze-email-threat-level';
 import { Header } from '@/components/layout/header';
 import { Badge } from '@/components/ui/badge';
@@ -29,7 +29,7 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 import { WelcomeTour } from '@/components/layout/welcome-tour';
-import { withAuth } from '@/hooks/use-auth.tsx';
+import { withAuth, useAuth } from '@/hooks/use-auth.tsx';
 
 pdfjs.GlobalWorkerOptions.workerSrc = `//unpkg.com/pdfjs-dist@${pdfjs.version}/build/pdf.worker.min.mjs`;
 
@@ -56,6 +56,7 @@ function Home() {
   const [analysisResult, setAnalysisResult] = useState<AnalyzeEmailThreatLevelOutput | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [showWelcomeTour, setShowWelcomeTour] = useState(false);
+  const { user } = useAuth();
 
   useEffect(() => {
     const hasSeenTour = localStorage.getItem('hasSeenWelcomeTour');
@@ -117,16 +118,16 @@ function Home() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!inputBody.trim()) return;
+    if (!inputBody.trim() || !user) return;
     
     setIsLoading(true);
 
     try {
-      const analysis = await analyzeSingleEmail({
+      const analysis = await analyzeAndSaveEmail({
         sender: inputSender,
         subject: inputSubject,
         body: inputBody,
-      });
+      }, user.uid);
       setAnalysisResult(analysis);
     } catch (error) {
       console.error('Analysis failed:', error);

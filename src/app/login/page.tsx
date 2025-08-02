@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { signInWithEmailAndPassword, GoogleAuthProvider, signInWithPopup } from 'firebase/auth';
+import { signInWithEmailAndPassword } from 'firebase/auth';
 import { auth } from '@/lib/firebase';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
@@ -24,20 +24,6 @@ export default function LoginPage() {
     } catch (error: any) {
         toast({
             title: 'Login Failed',
-            description: error.message,
-            variant: 'destructive',
-        });
-    }
-  };
-
-  const handleGoogleSignIn = async () => {
-    const provider = new GoogleAuthProvider();
-    try {
-      await signInWithPopup(auth, provider);
-      router.push('/');
-    } catch (error: any) {
-        toast({
-            title: 'Google Sign-In Failed',
             description: error.message,
             variant: 'destructive',
         });
@@ -81,14 +67,6 @@ export default function LoginPage() {
               Login
             </Button>
           </form>
-            <div className="my-4 flex items-center">
-                <div className="flex-grow border-t border-muted" />
-                <span className="mx-4 text-xs text-muted-foreground">OR</span>
-                <div className="flex-grow border-t border-muted" />
-            </div>
-             <Button variant="outline" className="w-full" onClick={handleGoogleSignIn}>
-                Sign in with Google
-            </Button>
         </CardContent>
         <CardFooter className="flex justify-center text-sm">
           <p>

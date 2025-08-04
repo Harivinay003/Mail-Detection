@@ -16,7 +16,6 @@ Mail Sentry is a web application built with Next.js and Firebase that analyzes e
 - **UI:** [React](https://react.dev/), [Tailwind CSS](https://tailwindcss.com/), [ShadCN UI](https://ui.shadcn.com/)
 - **Authentication & Database:** [Firebase](https://firebase.google.com/) (Authentication and Firestore)
 - **Generative AI:** [Genkit](https://firebase.google.com/docs/genkit) with Google's Gemini models.
-- **Deployment:** Firebase App Hosting
 
 ## Getting Started
 

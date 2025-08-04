@@ -1,4 +1,4 @@
-# Mail Sentry
+git# Mail Sentry
 
 Mail Sentry is a web application built with Next.js and Firebase that analyzes emails for potential threats. It uses generative AI to classify emails as "harmful," "spam," or "safe" and provides a detailed analysis for each email.
 
